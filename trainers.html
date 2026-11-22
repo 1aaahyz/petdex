@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>宝可梦训练家图鉴 · 万界宠物图鉴</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎖</text></svg>">
+<link rel="stylesheet" href="assets/css/main.css">
+</head>
+<body data-world="pokemon">
+<div id="topbar"></div>
+<main class="wrap">
+  <div class="page-head" id="listHead">
+    <h1>🎖 宝可梦训练家图鉴</h1>
+    <span class="sub">道馆主 · 天王 · 冠军 · 博士 · 劲敌 · 反派头目（第一至第九世代）</span>
+    <span class="count" id="count"></span>
+  </div>
+
+  <div class="filterbar" id="filterbar">
+    <div class="frow">
+      <label class="searchbox">🔍<input id="q" type="search" placeholder="搜索训练家 / 地区 / 身份…" autocomplete="off"></label>
+    </div>
+    <div class="chiprow" id="fregion"></div>
+    <div class="chiprow" id="frole"></div>
+  </div>
+
+  <div class="grid" id="grid" style="grid-template-columns:repeat(auto-fill,minmax(190px,1fr))"></div>
+  <div class="sentinel"></div>
+
+  <div id="trainerDetail" style="display:none"></div>
+</main>
+<div id="pagefoot"></div>
+
+<script src="assets/js/common.js"></script>
+<script>window.__errs=[];window.onerror=function(m,s,l){window.__errs.push(m+' @line'+l);return false;};window.addEventListener('unhandledrejection',function(e){window.__errs.push('rej:'+String(e.reason&&e.reason.message||e.reason));});</script>
+<script src="assets/js/trainers.js"></script>
+</body>
+</html>

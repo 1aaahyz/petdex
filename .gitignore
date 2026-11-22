@@ -1,0 +1,14 @@
+# 原始抓取缓存与调研产物（管线断点续采用，非运行必需）
+data/raw/
+research/
+
+# 训练家原始 PNG（已转换为 WebP 提交；原图可随时从 52poke 重取）
+assets/img/trainers/*.png
+
+# 临时与本地
+vendor_tmp/
+prism-holo-pack.zip
+node_modules/
+*.log
+.DS_Store
+Thumbs.db

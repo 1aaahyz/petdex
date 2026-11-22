@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><title>训练家立绘批量压缩</title>
+<style>body{background:#f6f9ff;color:#1c2b4a;font-family:"Microsoft YaHei",sans-serif;padding:24px}#log{white-space:pre-line;font-size:13px;line-height:1.9;background:#fff;border:1px solid #d9e4f5;border-radius:12px;padding:16px;max-height:60vh;overflow:auto}</style>
+</head>
+<body>
+<h2>训练家立绘批量压缩（PNG → ≤900px WebP q0.88）</h2>
+<div id="log">启动中…</div>
+<script>
+(async () => {
+  const log = m => { document.getElementById('log').textContent += m + '\n'; };
+  try {
+    const trainers = await fetch('/data/trainers.json?_=' + Date.now()).then(r => r.json());
+    const targets = trainers.filter(t => t.image && t.image.endsWith('.png')).map(t => ({ id: t.id, img: t.image }));
+    log(`待压缩: ${targets.length} 张`);
+    let saved = 0, skipped = 0;
+    for (const [i, t] of targets.entries()) {
+      try {
+        const orig = await fetch(t.img.startsWith('/') ? t.img : '/' + t.img).then(x => x.blob());
+        const bmp = await createImageBitmap(orig);
+        const scale = Math.min(1, 900 / bmp.height);
+        const c = document.createElement('canvas');
+        c.width = Math.round(bmp.width * scale); c.height = Math.round(bmp.height * scale);
+        c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+        const wp = await new Promise(res => c.toBlob(res, 'image/webp', 0.88));
+        const b64 = await new Promise(res => { const fr = new FileReader(); fr.onload = () => res(fr.result.split(',')[1]); fr.readAsDataURL(wp); });
+        const rel = 'assets/img/trainers/' + t.id + '.webp';
+        const r2 = await fetch('/__save', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ path: rel, data: b64 }) });
+        if (!r2.ok) { log(`✗ ${t.id}: 保存失败 HTTP ${r2.status}`); skipped++; continue; }
+        saved++;
+      } catch (e) {
+        skipped++;
+        log(`✗ 跳过 ${t.id}: ${String(e.message || e).slice(0, 60)}`);
+      }
+      if (saved % 10 === 0 || saved + skipped === targets.length) log(`进度 ${saved + skipped}/${targets.length}（成功 ${saved} · 跳过 ${skipped}）`);
+    }
+    log(`完成：成功 ${saved} · 跳过 ${skipped}（坏图保持 PNG 原样，页面走占位兜底）`);
+    document.title = 'DONE';
+  } catch (e) {
+    log('错误: ' + String(e.message || e));
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>图鉴 · 万界宠物图鉴</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐾</text></svg>">
+<link rel="stylesheet" href="assets/css/main.css">
+</head>
+<body>
+<div id="topbar"></div>
+
+<main class="wrap">
+  <div class="page-head">
+    <h1 id="wtitle">…</h1>
+    <span class="sub" id="wsub"></span>
+    <span class="count" id="count"></span>
+  </div>
+
+  <div class="filterbar" id="filterbar">
+    <div class="frow">
+      <label class="searchbox">🔍<input id="q" type="search" placeholder="搜索名称 / 编号 / 别名…" autocomplete="off"></label>
+      <select class="sortsel" id="sort">
+        <option value="no-asc">编号 ↑</option>
+        <option value="no-desc">编号 ↓</option>
+        <option value="total-desc">种族总和 ↓</option>
+        <option value="total-asc">种族总和 ↑</option>
+        <option value="power-desc">战力 ↓</option>
+        <option value="power-asc">战力 ↑</option>
+      </select>
+    </div>
+    <div class="chiprow" id="ftypes"></div>
+    <div class="chiprow" id="fpos"></div>
+    <div class="chiprow" id="fgens"></div>
+    <div class="chiprow" id="fplat"></div>
+  </div>
+
+  <div class="grid" id="grid"></div>
+  <div class="sentinel"></div>
+</main>
+
+<div id="pagefoot"></div>
+
+<script src="assets/js/common.js"></script>
+<script src="assets/js/list.js"></script>
+</body>
+</html>

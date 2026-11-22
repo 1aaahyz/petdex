@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>万界宠物图鉴 · 四大世界宠物百科</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐾</text></svg>">
+<link rel="stylesheet" href="assets/css/main.css">
+</head>
+<body>
+<div id="topbar"></div>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>万界宠物图鉴</h1>
+    <p class="sub">宝可梦 · 洛克王国 · 奥拉星 · 奥奇传说 · 数码宝贝 · 国漫宠兽 —— 六大世界的宠物百科</p>
+    <div class="hero-search">
+      <label class="searchbox" id="globalSearchBox">🔍<input id="globalSearch" type="search" placeholder="全站搜索：跨六大世界查找 宝可梦 / 精灵 / 亚比 / 数码兽 / 魂兽 / 训练家…" autocomplete="off"></label>
+    </div>
+    <div class="stats-strip" id="statsStrip">
+      <div class="strip-item"><b>—</b><span>已收录宠物</span></div>
+      <div class="strip-item"><b id="worldCount">—</b><span>图鉴世界</span></div>
+      <div class="strip-item"><b id="trainerCount">—</b><span>训练家</span></div>
+      <div class="strip-item"><b>100%</b><span>炫彩图覆盖</span></div>
+    </div>
+  </section>
+
+  <section id="searchResults" style="display:none">
+    <div class="page-head"><h1 style="font-size:22px">🔎 全站搜索结果</h1><span class="sub" id="searchSummary"></span><span class="count"><a href="javascript:void(0)" id="clearSearch">清空搜索</a></span></div>
+    <div class="grid" id="searchGrid"></div>
+  </section>
+
+  <section class="world-grid" id="worldGrid"></section>
+</main>
+
+<div id="pagefoot"></div>
+
+<script src="assets/js/common.js"></script>
+<script>
+(async () => {
+  document.getElementById('topbar').outerHTML = PD.topbarHTML(null);
+  document.getElementById('pagefoot').outerHTML = PD.footerHTML();
+
+  const grid = document.getElementById('worldGrid');
+  grid.innerHTML = PD.WORLDS_META.order.map(k => {
+    const m = PD.w(k);
+    const featBits = [m.statName, m.powerLabel ? '战力' : (k === 'digimon' ? '进化链' : '闪光图'), m.platform ? '平台标注' : '技能池'].filter(Boolean).join(' · ');
+    const extra = k === 'pokemon' ? `<a class="enter enter-sub" href="trainers.html">🎖 训练家图鉴 →</a>` : '';
+    return `<div class="wcard-wrap">
+      <a class="wcard" data-world="${k}" href="world.html?w=${k}">
+        <div class="wemoji">${m.emoji}</div>
+        <h2>${m.name}</h2>
+        <div class="wtag">${m.tagline}</div>
+        <div class="wnum">收录 <b class="wnum-v" data-k="${k}">…</b> 条 · ${featBits}</div>
+        <span class="enter">进入图鉴 →</span>
+      </a>${extra}
+    </div>`;
+  }).join('');
+  document.getElementById('worldCount').textContent = PD.WORLDS_META.order.length;
+
+  // 主题色随鼠标悬停卡片微调（氛围效果）
+  grid.querySelectorAll('.wcard').forEach(card => {
+    card.addEventListener('mouseenter', () => {
+      const m = PD.w(card.dataset.world);
+      document.documentElement.style.setProperty('--acc', m.theme.acc);
+      document.documentElement.style.setProperty('--acc2', m.theme.acc2);
+    });
+  });
+
+  // 完成数
+  const man = await PD.loadManifest();
+  if (man) {
+    let total = 0;
+    for (const k of PD.WORLDS_META.order) {
+      const c = man.worlds[k]?.count ?? 0;
+      total += c;
+      const el = document.querySelector(`.wnum-v[data-k="${k}"]`);
+      if (el) el.textContent = c || '…';
+    }
+    document.querySelector('.stats-strip .strip-item b').textContent = total;
+    if (man.trainers) document.getElementById('trainerCount').textContent = man.trainers.count;
+  } else {
+    document.querySelectorAll('.wnum-v').forEach(el => el.textContent = '待收录');
+  }
+
+  // ---- 全站跨世界搜索 ----
+  const searchInput = document.getElementById('globalSearch');
+  const searchSection = document.getElementById('searchResults');
+  const searchGrid = document.getElementById('searchGrid');
+  const searchSummary = document.getElementById('searchSummary');
+  let cache = null, debounce = null;
+
+  async function ensureCache() {
+    if (cache) return cache;
+    const worlds = PD.WORLDS_META.order;
+    const data = await Promise.all(worlds.map(async k => {
+      try { return { key: k, entries: await PD.loadWorldData(k) }; }
+      catch { return { key: k, entries: [] }; }
+    }));
+    let trainers = [];
+    try {
+      const r = await fetch('data/trainers.json', { cache: 'no-cache' });
+      if (r.ok) trainers = await r.json();
+    } catch { /* 可缺 */ }
+    cache = { worlds: data, trainers };
+    return cache;
+  }
+
+  function trainerCardHTML(t) {
+    return `<a class="pcard" href="trainers.html?t=${encodeURIComponent(t.id)}">
+      <div class="imgbox"><img loading="lazy" referrerpolicy="no-referrer" src="${PD.esc(t.image || '')}" alt="${PD.esc(t.name)}"
+        onerror="this.onerror=null;this.src=PD.placeholderSVG()"></div>
+      <div class="name">${PD.esc(t.name)}</div>
+      <div class="trow"><span class="posbadge gold">🎖 训练家</span>${t.region ? `<span class="badge-type" style="background:#5b8cff">${PD.esc(t.region)}</span>` : ''}</div>
+      <div class="pnum">${PD.esc((Array.isArray(t.role) ? t.role : [t.role]).filter(Boolean).join(' · ') || '')}</div>
+    </a>`;
+  }
+
+  async function doSearch(q) {
+    q = q.trim().toLowerCase();
+    if (q.length < 1) { searchSection.style.display = 'none'; return; }
+    searchSection.style.display = 'block';
+    searchGrid.innerHTML = '<div class="skeleton" style="aspect-ratio:auto;height:120px"></div>';
+    searchSummary.textContent = '检索中…';
+    const { worlds, trainers } = await ensureCache();
+    const hits = [];
+    for (const { key, entries } of worlds) {
+      const m = PD.w(key);
+      const matched = entries.filter(e => {
+        const hay = [e.name, e.no, e.noLabel || '', ...(e.aliases || []).map(a => typeof a === 'string' ? a : ''), (e.types || []).join('')].join(' ').toLowerCase();
+        return hay.includes(q);
+      });
+      hits.push({ key, m, matched });
+    }
+    const tHits = trainers.filter(t => [t.name, t.region, (Array.isArray(t.role) ? t.role : [t.role]).join(' '), ...(t.aliases || [])].join(' ').toLowerCase().includes(q));
+    const totalHits = hits.reduce((a, h) => a + h.matched.length, 0) + tHits.length;
+    searchSummary.textContent = `「${q}」命中 ${totalHits} 条：` + hits.filter(h => h.matched.length).map(h => `${h.m.name} ${h.matched.length}`).join(' · ') + (tHits.length ? ` 训练家 ${tHits.length}` : '');
+    searchGrid.innerHTML =
+      hits.filter(h => h.matched.length).map(h =>
+        `<div style="grid-column:1/-1;margin-top:8px;font-size:14px;font-weight:700;color:var(--tx2)">${h.m.emoji} ${h.m.name}（${h.matched.length}）</div>` +
+        h.matched.slice(0, 8).map(e => PD.cardHTML(h.key, e)).join('')
+      ).join('') +
+      (tHits.length ? `<div style="grid-column:1/-1;margin-top:8px;font-size:14px;font-weight:700;color:var(--tx2)">🎖 训练家（${tHits.length}）</div>` + tHits.slice(0, 8).map(trainerCardHTML).join('') : '') +
+      (totalHits === 0 ? '<div class="empty-tip" style="grid-column:1/-1">全站没有找到匹配结果，换个关键词试试～</div>' : '');
+  }
+
+  searchInput.addEventListener('input', () => {
+    clearTimeout(debounce);
+    debounce = setTimeout(() => doSearch(searchInput.value), 350);
+  });
+  document.getElementById('clearSearch').addEventListener('click', () => {
+    searchInput.value = ''; searchSection.style.display = 'none';
+    document.getElementById('worldGrid').scrollIntoView({ behavior: 'smooth' });
+  });
+})();</script>
+</body>
+</html>
