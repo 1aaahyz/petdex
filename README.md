@@ -2,6 +2,8 @@
 
 > 乳白云端 · 克莱茵蓝 · 梦幻传说风的全静态宠物百科 —— **六大游戏世界 5,690 只宠物 + 181 位训练家 + 5,871 张可拆的全息卡牌**。
 > 无账号、无后端、无追踪：纯静态页面 + JSON 数据，克隆即用。
+>
+> **在线体验**：https://1aaahyz.github.io/petdex/ （GitHub Pages）· 全息拆卡台：https://1aaahyz.github.io/petdex/gacha/ · 完成度统计：https://1aaahyz.github.io/petdex/stats.html
 
 ## ✨ 这是什么
 
@@ -80,7 +82,7 @@ build-manifest.mjs      完成度统计 + 校验报告
 
 ## 📄 版权与致谢
 
-- 代码：MIT（含 `gacha/` 内继承自 prism-holo-pack 的部分，其 LICENSE 随附）
+- 代码：MIT（见 [LICENSE](LICENSE)；含 `gacha/` 内继承自 prism-holo-pack 的部分，其 LICENSE 随附）
 - 各游戏/动画的名称、美术素材版权归 **任天堂/Game Freak/The Pokémon Company、腾讯、百田、万代/Bandai 及各自权利方**所有；本项目为个人学习用途的非商业资料聚合展示，数据均来自公开资料并署名出处
 - 若你是权利方且不希望某类素材被展示，请提 Issue，我会移除
 
