@@ -311,9 +311,45 @@ function ouchOverlaySvg(rig) {
   </svg>`;
 }
 
+const ART_FALLBACK_HTML =
+  `<span class="art-fallback" aria-hidden="true">` +
+  `<svg viewBox="0 0 64 64" fill="currentColor">` +
+  `<circle cx="15" cy="26" r="7"/><circle cx="27" cy="15" r="7.5"/><circle cx="41" cy="15" r="7.5"/><circle cx="51" cy="27" r="6.5"/>` +
+  `<ellipse cx="32" cy="44" rx="17" ry="13.5"/>` +
+  `</svg></span>`;
+
+// 图片缺失或外链加载失败（403/404/空图）时，用爪印徽记占位，避免出现破图图标
+function applyArtFallback(img) {
+  const host = img.closest('.char-pop, .binder-art');
+  if (!host || host.classList.contains('no-art')) return;
+  host.classList.add('no-art');
+  if (host.classList.contains('char-pop')) {
+    host.innerHTML = ART_FALLBACK_HTML;
+  } else {
+    const holder = document.createElement('span');
+    holder.innerHTML = ART_FALLBACK_HTML;
+    img.replaceWith(holder.firstElementChild);
+  }
+}
+
+document.addEventListener(
+  'error',
+  (e) => {
+    if (e.target instanceof HTMLImageElement) applyArtFallback(e.target);
+  },
+  true
+);
+
+function sweepBrokenArt(root) {
+  root.querySelectorAll?.('img').forEach((img) => {
+    if (img.complete && img.naturalWidth === 0) applyArtFallback(img);
+  });
+}
+
 function buildRigMarkup(rig, { withShadow = false, withOuch = false, withJoy = false } = {}) {
-  const shadow = withShadow ? `<img class="char-drop-shadow" src="${rig.image}" alt="">` : '';
-  const body = `<img class="char-body" src="${rig.image}" alt="">`;
+  if (!rig || !rig.image) return ART_FALLBACK_HTML;
+  const shadow = withShadow ? `<img class="char-drop-shadow" src="${rig.image}" alt="" referrerpolicy="no-referrer">` : '';
+  const body = `<img class="char-body" src="${rig.image}" alt="" referrerpolicy="no-referrer">`;
   if (rig.rigged === false) return shadow + body;
 
   const eyeL = `<i class="rig-eye" style="left:${rig.eyeLeft.x}%;top:${rig.eyeLeft.y}%;width:${rig.eyeLeft.size}%">${eyeSvg()}</i>`;
@@ -1100,7 +1136,7 @@ function buildCardMarkup(cardDef, { foilVariant = null, showNew = false } = {}) 
     return (
       edges +
       back +
-      `<div class="card-face">${newHtml}${stampHtml}<img class="card-full-art" src="${cardDef.fullArtImage}" alt="${cardDef.name}">` +
+      `<div class="card-face">${newHtml}${stampHtml}<img class="card-full-art" src="${cardDef.fullArtImage}" alt="${cardDef.name}" referrerpolicy="no-referrer">` +
       `<i class="foil-holo"></i><i class="foil-glare"></i><i class="foil-clearcoat"></i></div>`
     );
   }
@@ -1320,6 +1356,7 @@ function spawnPackCards() {
   });
 
   for (const c of cards.slice().reverse()) scene.append(c.el);
+  for (const c of cards) sweepBrokenArt(c.el);
 
   if (prefersReducedMotion) {
     for (const c of cards) {
@@ -1462,6 +1499,7 @@ function spawnShowcaseCard(def, foilLabel = null) {
   el.innerHTML = buildCardMarkup(def, { foilVariant });
   el.style.zIndex = '45';
   scene.append(el);
+  sweepBrokenArt(el);
 
   showcaseCard = {
     el,
@@ -1521,6 +1559,9 @@ function renderBinderGrid() {
     const unlocked = Boolean(rec);
     const foilTag = unlocked && rec.foils?.length ? `<span class="binder-foil-pill">${rec.foils[0]}</span>` : '';
     const countTag = unlocked ? `<span class="binder-count-pill">x${rec.count}</span>` : '';
+    const artImg = def.character?.image
+      ? `<img src="${def.character.image}" alt="${unlocked ? def.name : '未解锁角色'}" referrerpolicy="no-referrer">`
+      : ART_FALLBACK_HTML;
 
     return `<button
       class="binder-slot ${unlocked ? 'unlocked' : 'locked'}"
@@ -1532,7 +1573,7 @@ function renderBinderGrid() {
       <div class="binder-art">
         ${foilTag}
         ${countTag}
-        <img src="${def.character.image}" alt="${unlocked ? def.name : '未解锁角色'}">
+        ${artImg}
       </div>
       <div class="binder-plaque">
         <span class="binder-meta-name">${unlocked ? def.name : 'UNREVEALED'}</span>
@@ -1543,6 +1584,7 @@ function renderBinderGrid() {
       </div>
     </button>`;
   }).join('');
+  sweepBrokenArt(binderGrid);
 }
 
 function openBinder() {
@@ -1580,6 +1622,8 @@ resetBinderBtn.addEventListener('click', () => {
 binderGrid.addEventListener('click', (e) => {
   const slotBtn = e.target.closest('.binder-slot.unlocked');
   if (!slotBtn) return;
+  // 阻止冒泡到 window 的点击监听，否则刚创建的展示卡会被立即关闭
+  e.stopPropagation();
   const def = CARD_POOL.find((c) => c.id === slotBtn.dataset.cardId);
   if (!def) return;
   const rec = binderState.owned[def.id];

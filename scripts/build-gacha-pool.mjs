@@ -39,6 +39,12 @@ function shade(hex, f) {
 let serialN = 0;
 const TOTAL = pokemon.length + roco.length + aola.length + aochi.length + digimon.length + guoman.length + trainers.length;
 
+// 本地相对图片（assets/img/...）在抽卡台子目录 /gacha/ 下需回到主站根目录
+const normalizeImage = (image) => {
+  if (!image) return '';
+  return /^https?:\/\//.test(image) ? image : '../' + image.replace(/^\.?\//, '');
+};
+
 function makeCard({ world, id, name, tag, trait, rarity, image, sub }) {
   serialN++;
   const th = THEMES[world];
@@ -66,7 +72,7 @@ function makeCard({ world, id, name, tag, trait, rarity, image, sub }) {
       `radial-gradient(80% 62% at 50% 26%, ${hi}55 0%, transparent 74%), ` +
       `radial-gradient(95% 70% at 50% 92%, ${dark} 0%, transparent 74%), ` +
       `linear-gradient(172deg, ${base} 0%, ${shade(base, -0.18)} 58%, ${dark} 100%)`,
-    character: { image: image || '', rigged: false },
+    character: { image: normalizeImage(image), rigged: false },
     _sub: sub || '',
   };
 }

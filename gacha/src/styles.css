@@ -1330,9 +1330,17 @@ html[data-studio-light="day"] .stage-backdrop-light {
 .card-title {
   font: 800 8.2cqw / 1.02 -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif;
   letter-spacing: -0.025em;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
 }
 
 .card-tag {
+  flex-shrink: 0;
+  white-space: nowrap;
   padding: 1.3cqw 2.4cqw;
   border-radius: 99px;
   border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
@@ -1447,6 +1455,28 @@ html[data-studio-light="day"] .stage-backdrop-light {
 
 .char-pop .char-body {
   filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.38));
+}
+
+/* 图片缺失 / 加载失败时的爪印徽记占位 */
+.art-fallback {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: rgba(255, 255, 255, 0.5);
+  pointer-events: none;
+}
+
+.art-fallback svg {
+  width: 44%;
+  height: 44%;
+  max-width: 76px;
+  max-height: 76px;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.3));
+}
+
+.binder-slot.locked .art-fallback {
+  color: rgba(255, 255, 255, 0.16);
 }
 
 /* 全息虹彩 + 星尘闪粉（z-index: 2 照亮画窗与金属卡框）+ 表层清漆镜面（z-index: 4） */
@@ -1938,6 +1968,7 @@ html[data-studio-light="day"] .pity-meter.pity-ready .console-val {
 .binder-actions {
   display: flex;
   align-items: center;
+  flex-shrink: 0;
   gap: 8px;
 }
 
@@ -1948,6 +1979,7 @@ html[data-studio-light="day"] .pity-meter.pity-ready .console-val {
   border-radius: 999px;
   font-size: 12.5px;
   font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
   transition: background-color 0.18s, border-color 0.18s;
 }
@@ -1969,12 +2001,12 @@ html[data-studio-light="day"] .pity-meter.pity-ready .console-val {
   overflow-y: auto;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  grid-auto-rows: max-content;
   gap: 14px;
 }
 
 .binder-slot {
   position: relative;
-  aspect-ratio: 5 / 7;
   border-radius: 14px;
   padding: 9px;
   display: flex;
@@ -2015,7 +2047,8 @@ html[data-studio-light="day"] .pity-meter.pity-ready .console-val {
 .binder-art {
   position: relative;
   width: 100%;
-  flex: 1;
+  flex: none;
+  aspect-ratio: 1 / 1.05;
   margin-bottom: 7px;
   border-radius: 9px;
   overflow: hidden;
@@ -2079,7 +2112,11 @@ html[data-studio-light="day"] .pity-meter.pity-ready .console-val {
 }
 
 .binder-meta-name {
-  display: block;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
   font-size: 13.5px;
   font-weight: 700;
   line-height: 1.15;

@@ -5,6 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)));
+const SHARED_IMG_ROOT = path.resolve(ROOT, '..', 'assets', 'img');
 const START_PORT = Number(process.env.PORT || 4180);
 
 const MIME = {
@@ -16,18 +17,25 @@ const MIME = {
   '.png': 'image/png',
   '.webp': 'image/webp',
   '.jpg': 'image/jpeg',
+  '.gif': 'image/gif',
   '.svg': 'image/svg+xml',
 };
 
 const server = http.createServer((req, res) => {
   const urlPath = decodeURIComponent((req.url || '/').split('?')[0]);
   const relPath = urlPath === '/' ? 'index.html' : urlPath.replace(/^\/+/, '');
-  const fullPath = path.resolve(ROOT, relPath);
+  let fullPath = path.resolve(ROOT, relPath);
 
-  if (!fullPath.startsWith(ROOT)) {
+  if (!fullPath.startsWith(ROOT + path.sep) && fullPath !== ROOT) {
     res.writeHead(403);
     res.end('Forbidden');
     return;
+  }
+
+  // 抽卡台引用的主站本地图片（../assets/img/...）：单独运行 gacha/server.mjs 时回退到主站 assets/img
+  if (!fs.existsSync(fullPath) && relPath.startsWith('assets/img/')) {
+    const shared = path.resolve(SHARED_IMG_ROOT, relPath.slice('assets/img/'.length));
+    if (shared.startsWith(SHARED_IMG_ROOT + path.sep) && fs.existsSync(shared)) fullPath = shared;
   }
 
   fs.readFile(fullPath, (err, data) => {
