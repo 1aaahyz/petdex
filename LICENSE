@@ -19,9 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
-Note: this license covers the source code of this repository only. Game,
-animation and character names, artwork and other media assets remain the
-property of their respective rights holders; see the "版权与致谢" section of
-README.md. The gacha/ directory contains portions derived from
-prism-holo-pack (MIT), whose license is bundled at gacha/LICENSE.
