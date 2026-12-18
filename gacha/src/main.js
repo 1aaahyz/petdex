@@ -5,6 +5,7 @@ const $ = (sel) => document.querySelector(sel);
 const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
 const rand = (min, max) => min + Math.random() * (max - min);
 const pickOne = (arr) => arr[Math.floor(Math.random() * arr.length)];
+const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 
 const stageEl = $('#stage');
 const scene = $('#scene');
@@ -94,7 +95,15 @@ const isCoarsePointer = window.matchMedia('(pointer: coarse)').matches;
 
 /* ---------- 图鉴存档与保底状态（localStorage 持久化） ---------- */
 const STORAGE_KEY = 'smkt-pack-binder-v2';
-const PITY_THRESHOLD = 3; // 每 3 包必出 Ultra / Secret
+const PITY_THRESHOLD = 3;
+const PACK_SLOT_WEIGHTS = {
+  slot1: [['common', 78], ['rare', 22]],
+  slot2: [['common', 74], ['rare', 22], ['holo', 4]],
+  slot3: [['common', 68], ['rare', 25], ['holo', 7]],
+  slot4: [['rare', 72], ['holo', 22], ['ultra', 6]],
+  slot5_pity: [['ultra', 72], ['secret', 28]],
+  slot5_normal: [['holo', 54], ['ultra', 34], ['secret', 12]],
+}; // 每 3 包必出 Ultra / Secret
 
 const FOIL_VARIANTS = [
   { key: 'reverse', label: '逆闪异画' },
@@ -223,13 +232,13 @@ function generatePackRoll({ forceGod = false } = {}) {
     defs = rarities.map(pickFromRarity);
   } else {
     // 常规 5 卡包：前 3 槽常规/偶发升阶 + 第 4 槽保底 Rare+ + 第 5 槽命中位（Holo / Ultra / Secret）
-    const slot1 = pickFromRarity(rollRarityByWeights([['common', 78], ['rare', 22]]));
-    const slot2 = pickFromRarity(rollRarityByWeights([['common', 74], ['rare', 22], ['holo', 4]]));
-    const slot3 = pickFromRarity(rollRarityByWeights([['common', 68], ['rare', 25], ['holo', 7]]));
-    const slot4 = pickFromRarity(rollRarityByWeights([['rare', 72], ['holo', 22], ['ultra', 6]]));
+    const slot1 = pickFromRarity(rollRarityByWeights(PACK_SLOT_WEIGHTS.slot1));
+    const slot2 = pickFromRarity(rollRarityByWeights(PACK_SLOT_WEIGHTS.slot2));
+    const slot3 = pickFromRarity(rollRarityByWeights(PACK_SLOT_WEIGHTS.slot3));
+    const slot4 = pickFromRarity(rollRarityByWeights(PACK_SLOT_WEIGHTS.slot4));
     const hitRarity = hitPity
-      ? rollRarityByWeights([['ultra', 72], ['secret', 28]])
-      : rollRarityByWeights([['holo', 54], ['ultra', 34], ['secret', 12]]);
+      ? rollRarityByWeights(PACK_SLOT_WEIGHTS.slot5_pity)
+      : rollRarityByWeights(PACK_SLOT_WEIGHTS.slot5_normal);
     const slot5 = pickFromRarity(hitRarity);
     defs = [slot1, slot2, slot3, slot4, slot5];
   }
@@ -1136,7 +1145,7 @@ function buildCardMarkup(cardDef, { foilVariant = null, showNew = false } = {}) 
     return (
       edges +
       back +
-      `<div class="card-face">${newHtml}${stampHtml}<img class="card-full-art" src="${cardDef.fullArtImage}" alt="${cardDef.name}" referrerpolicy="no-referrer">` +
+      `<div class="card-face">${newHtml}${stampHtml}<img class="card-full-art" src="${cardDef.fullArtImage}" alt="${esc(cardDef.name)}" referrerpolicy="no-referrer">` +
       `<i class="foil-holo"></i><i class="foil-glare"></i><i class="foil-clearcoat"></i></div>`
     );
   }
@@ -1151,12 +1160,12 @@ function buildCardMarkup(cardDef, { foilVariant = null, showNew = false } = {}) 
     `<i class="foil-glare"></i>` +
     `<div class="card-plaque">` +
     `<div class="card-head-row">` +
-    `<b class="card-title">${cardDef.name}</b>` +
-    `<span class="card-tag">${cardDef.tag}</span>` +
+    `<b class="card-title">${esc(cardDef.name)}</b>` +
+    `<span class="card-tag">${esc(cardDef.tag)}</span>` +
     `</div>` +
-    `<p class="card-trait">${cardDef.trait || ''}</p>` +
+    `<p class="card-trait">${esc(cardDef.trait || '')}</p>` +
     `<div class="card-foot-row">` +
-    `<span class="card-serial">NO. ${cardDef.serial}</span>` +
+    `<span class="card-serial">NO. ${esc(cardDef.serial)}</span>` +
     `<span class="card-rarity"><i class="rarity-gems">${cardDef.rarityMark}</i> ${cardDef.rarityLabel}</span>` +
     `</div>` +
     `</div>` +
@@ -1613,11 +1622,77 @@ binderBackdrop.addEventListener('click', closeBinder);
 
 resetBinderBtn.addEventListener('click', () => {
   sound.call('click');
+  if (!confirm('确定要重置存档吗？此操作不可撤销。')) return;
   binderState = { packsOpened: 0, pitySinceUltra: 0, owned: {} };
   saveBinderState();
   updateHud();
   renderBinderGrid();
 });
+
+// Probability display
+const probBtn = $('#probBtn');
+if (probBtn) {
+  probBtn.addEventListener('click', () => {
+    sound.call('click');
+    const rows = [
+      ['第 1 槽', '78% COMMON / 22% RARE'],
+      ['第 2 槽', '74% COMMON / 22% RARE / 4% HOLO'],
+      ['第 3 槽', '68% COMMON / 25% RARE / 7% HOLO'],
+      ['第 4 槽', '72% RARE / 22% HOLO / 6% ULTRA'],
+      ['第 5 槽（常规）', '54% HOLO / 34% ULTRA / 12% SECRET'],
+      ['第 5 槽（保底）', '72% ULTRA / 28% SECRET'],
+    ];
+    const pity = binderState.pitySinceUltra >= PITY_THRESHOLD - 1 ? '（当前已触发保底）' : `（距保底 ${PITY_THRESHOLD - binderState.pitySinceUltra} 包）`;
+    alert(`概率公示\n\n${rows.map((r) => r[0] + '：' + r[1]).join('\n')}\n\n3 包必金保底${pity}\n欧皇全闪包：8% 概率触发`);
+  });
+}
+
+// Export save
+const exportBtn = $('#exportBtn');
+if (exportBtn) {
+  exportBtn.addEventListener('click', () => {
+    sound.call('click');
+    const json = JSON.stringify(binderState);
+    const blob = new Blob([json], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'petdex-save.json';
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+}
+
+// Import save
+const importBtn = $('#importBtn');
+if (importBtn) {
+  importBtn.addEventListener('click', () => {
+    sound.call('click');
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'application/json';
+    input.onchange = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const data = JSON.parse(ev.target.result);
+          if (typeof data !== 'object' || data === null || typeof data.owned !== 'object') throw new Error('格式无效');
+          binderState = { packsOpened: Number(data.packsOpened) || 0, pitySinceUltra: Number(data.pitySinceUltra) || 0, owned: data.owned };
+          saveBinderState();
+          updateHud();
+          renderBinderGrid();
+          alert('存档导入成功');
+        } catch (err) {
+          alert('导入失败：' + err.message);
+        }
+      };
+      reader.readAsText(file);
+    };
+    input.click();
+  });
+}
 
 binderGrid.addEventListener('click', (e) => {
   const slotBtn = e.target.closest('.binder-slot.unlocked');

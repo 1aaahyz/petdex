@@ -1941,6 +1941,7 @@ html[data-studio-light="day"] .pity-meter.pity-ready .console-val {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 12px;
   padding: 20px 24px 16px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
@@ -1968,11 +1969,15 @@ html[data-studio-light="day"] .pity-meter.pity-ready .console-val {
 .binder-actions {
   display: flex;
   align-items: center;
-  flex-shrink: 0;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   gap: 8px;
 }
 
 .binder-reset,
+.binder-info,
+.binder-export,
+.binder-import,
 .binder-close {
   height: 34px;
   padding: 0 15px;
@@ -1984,7 +1989,10 @@ html[data-studio-light="day"] .pity-meter.pity-ready .console-val {
   transition: background-color 0.18s, border-color 0.18s;
 }
 
-.binder-reset {
+.binder-reset,
+.binder-info,
+.binder-export,
+.binder-import {
   border: 1px solid rgba(255, 255, 255, 0.12);
   background: transparent;
   color: rgba(235, 230, 218, 0.68);
@@ -2143,7 +2151,10 @@ html[data-studio-light="day"] .pity-meter.pity-ready .console-val {
   .dock-btn:hover {
     filter: brightness(1.06);
   }
-  .binder-reset:hover {
+  .binder-reset:hover,
+  .binder-info:hover,
+  .binder-export:hover,
+  .binder-import:hover {
     background: rgba(255, 255, 255, 0.06);
     color: #ffffff;
   }

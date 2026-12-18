@@ -7,7 +7,7 @@
 - 中文站（国内访问）：[https://simplemkt.cn/zh/lab/prism-holo-pack/](https://simplemkt.cn/zh/lab/prism-holo-pack/)
 - International（Global）：[https://simplemkt.cc/en/lab/prism-holo-pack/](https://simplemkt.cc/en/lab/prism-holo-pack/)
 
-灵感致敬海外设计工程师 Yash Bharadwaj 的网页交互实验 [`holo.yashb.xyz`](https://holo.yashb.xyz/)。由于原站未附带开源许可，本项目采用 Clean-room 洁净室方式从零重写，并扩展了双光效舞台、摇包验货、96 段可控撕裂、炉石式悬念翻牌、3 包必金保底与 12 卡 3D 图鉴闭环。
+灵感致敬海外设计工程师 Yash Bharadwaj 的网页交互实验 [`holo.yashb.xyz`](https://holo.yashb.xyz/)。由于原站未附带开源许可，本项目采用 Clean-room 洁净室方式从零重写，并扩展了双光效舞台、摇包验货、96 段可控撕裂、炉石式悬念翻牌、3 包必金保底与 5871 卡 3D 图鉴闭环。
 
 ## 实机演示（16:9 · 60fps · 原生实时声效）
 
@@ -54,7 +54,7 @@ npm run generate-assets
 - **完整可循环抽卡玩法**：
   - 拆封前可点击 **摇包验包**（或左右快速晃动鼠标）从封口透视本包最高稀有度光晕；
   - 5 卡展开后支持单点、**按住横扫连翻** 与 **一键翻开**，高罕翻牌触发三环扩散冲击波与舞台微震；
-  - 内置 `3 包必金` 保底计数器、**欧皇全闪包** 切换拨杆，以及 `localStorage` 持久化的 **12 卡丝绒典藏图鉴**（已收录卡牌可直接点击唤出 3D 检视）。
+  - 内置 `3 包必金` 保底计数器、**欧皇全闪包** 切换拨杆，以及 `localStorage` 持久化的 **5871 卡丝绒典藏图鉴**（已收录卡牌可直接点击唤出 3D 检视）。
 
 ---
 
@@ -72,7 +72,7 @@ npm run generate-assets
 ├── scripts/
 │   └── generate-assets.mjs     # 纯 Node 数学 SDF 光线步进渲染器
 └── src/
-    ├── cards-config.js         # 唯一数据入口：12 卡池、稀有度权重与卡包主题配色
+    ├── cards-config.js         # 唯一数据入口：5871 卡池（由 scripts/build-gacha-pool.mjs 生成）、稀有度权重与卡包主题配色
     ├── main.js                 # 物理引擎、撕裂几何、粒子/冲击波、抽卡状态机与 UI 联动
     ├── sound.js                # Web Audio API 实时音效合成器
     └── styles.css              # 舞台光影、铝箔材质、双面 3D 卡牌与全息着色样式
